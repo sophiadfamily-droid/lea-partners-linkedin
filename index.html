@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Léa Inzani · LinkedIn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#123F30;color:#FAF7EF;font:16px/1.5 Jost,"Avenir Next",Arial,sans-serif;padding:24px}
+form{width:min(380px,100%);text-align:center}
+.logo{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;border:1px solid #D6B47D;display:grid;place-items:center;font:600 22px "Playfair Display",Georgia,serif;color:#D6B47D;background:#0b2c21}
+h1{font:600 clamp(26px,6vw,32px)/1.15 "Playfair Display",Georgia,serif;margin:0 0 6px}
+p{color:#cfd9d2;margin:0 0 22px}
+label{display:block;text-align:left;font-size:14px;color:#D6B47D;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:17px;padding:13px 16px;border-radius:12px;border:1px solid #2b5a49;background:#0b2c21;color:#FAF7EF}
+input:focus{outline:2px solid #D6B47D;outline-offset:1px}
+button{width:100%;margin-top:12px;font:600 16px Jost,Arial,sans-serif;padding:13px;border:0;border-radius:12px;background:#D6B47D;color:#123F30;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+#err{min-height:24px;margin-top:12px;color:#f3b4a8;font-size:15px}
+</style>
+</head>
+<body>
+<form id="f">
+  <div class="logo">L&amp;P</div>
+  <h1>Programme LinkedIn</h1>
+  <p>Espace réservé à l’équipe Léa &amp; Partners.</p>
+  <label for="pw">Mot de passe</label>
+  <input id="pw" type="password" autocomplete="current-password" required autofocus>
+  <button id="go">Ouvrir</button>
+  <div id="err" role="alert"></div>
+</form>
+<script>
+const SALT='j8raRdKPsGRzbOrWpUQ7Vw==',IV='lD1fi/MZo9JCqVp0',ITER=250000;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const buf=await (await fetch('page.bin',{cache:'no-cache'})).arrayBuffer();
+  const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(IV)},key,buf));
+  try{sessionStorage.setItem('li_pw',pw)}catch(e){}
+  document.open();document.write(html);document.close();
+}
+const f=document.getElementById('f'),err=document.getElementById('err'),go=document.getElementById('go');
+f.addEventListener('submit',async e=>{
+  e.preventDefault();err.textContent='';go.disabled=true;go.textContent='Ouverture…';
+  try{await unlock(document.getElementById('pw').value)}
+  catch(x){err.textContent='Mot de passe incorrect.';go.disabled=false;go.textContent='Ouvrir'}
+});
+let saved=null;try{saved=sessionStorage.getItem('li_pw')}catch(e){}
+if(saved)unlock(saved).catch(()=>{try{sessionStorage.removeItem('li_pw')}catch(e){}});
+</script>
+</body>
+</html>
