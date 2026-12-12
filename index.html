@@ -33,7 +33,7 @@ button:disabled{opacity:.6;cursor:wait}
   <div id="err" role="alert"></div>
 </form>
 <script>
-const SALT='oym7ZTjiF5z0MNIHJCpefg==',IV='b8otwvdT+3oIagON',ITER=250000;
+const SALT='rtOm4V2h/CA7Q6KpSHf+Hw==',IV='IaYBWciPmZKIiVzn',ITER=250000;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unlock(pw){
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
